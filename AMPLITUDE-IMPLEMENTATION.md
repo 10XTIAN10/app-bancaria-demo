@@ -20,12 +20,28 @@ Unified Script (CDN, sin bundler) — API Key: 27b23823...
 <script src="https://unpkg.com/@amplitude/experiment-js-client@1.21.3/dist/experiment.umd.js"></script> <!-- Feature Experiment -->
 ```
 
-Los plugins de Session Replay (`sessionReplay.plugin({ sampleRate: 1 })`) y Guides & Surveys (`engagement.plugin()`) se agregan con `amplitude.add()` **antes** de `amplitude.init()`. Autocapture completo; `pageViews` con `trackHistoryChanges: 'all'` porque cada pantalla es una ruta (`#/H01`, `#/T05`…).
+Los plugins de Session Replay (`sessionReplay.plugin({ sampleRate: 1 })`) y Guides & Surveys (`engagement.plugin()`) se agregan con `amplitude.add()` **antes** de `amplitude.init()`. Autocapture (desde v1.4):
+
+| Opción | Estado |
+|---|---|
+| `attribution` | Activo: UTMs, referrer y fuentes de marketing |
+| `pageViews` | Desactivado: las vistas son los eventos `*_viewed` de la taxonomía |
+| `sessions` | Activo: `[Amplitude] Start Session` / `End Session` (lo usan los límites por sesión de Guides & Surveys) |
+| `formInteractions` | Desactivado |
+| `fileDownloads` | Desactivado |
+| `pageUrlEnrichment` | Activo: URL, path y título en cada evento |
+| `elementInteractions` | Desactivado: los clics se miden con los eventos de la taxonomía |
+| `frustrationInteractions` | Activo: Rage Clicks y Dead Clicks |
+| `networkTracking` | Desactivado |
+| `webVitals` | Activo: LCP, INP, CLS, FCP, TTFB |
+| `performanceTracking` | Desactivado |
+
+Cada pantalla igual es una ruta (`#/H01`, `#/T05`…), que sirve para abrir la demo directo en una pantalla y para segmentar guías por URL.
 
 ## Productos activos
 | Producto | Estado | Cómo está implementado |
 |---|---|---|
-| Analytics | Activo | Unified Script + autocapture + 40 eventos del Criterio 2 |
+| Analytics | Activo | Unified Script + autocapture acotado (ver tabla) + 40 eventos del Criterio 2 |
 | Session Replay | Activo | `sessionReplay.plugin({ sampleRate: 1 })` (100 % de las sesiones) |
 | Guides & Surveys | Activo — 5 borradores creados, falta publicarlos | `API_KEY.engagement.js` + `engagement.plugin()` |
 | Web Experiment | Activo | Incluido en el Unified Script. Objetivo preparado: banner HTML `#home-promo-banner` del home |
@@ -65,7 +81,7 @@ Se crearon por API como **borradores**; hay que publicarlos desde Amplitude. Dis
 
 **Importante (disparadores por evento):** con el Unified Script por CDN, `engagement.plugin()` no le pasa los eventos de `amplitude.track()` al motor de Guides & Surveys, así que una encuesta con disparador «analytics event» nunca aparecía. El helper `ampTrack()` llama además a `engagement.forwardEvent({ event_type, event_properties })` en cada evento. Esto también hace funcionar los campos ocultos que leen propiedades del evento (`beneficiary_bank_name`, `error_code`).
 
-**Caché:** GitHub Pages sirve la página con hasta 10 minutos de caché. Después de un cambio, abrir la demo con `?v=<algo nuevo>` o recargar con Cmd+Shift+R. La versión cargada se ve en el badge de estado (abajo, `v1.3` = con el reenvío de eventos a G&S).
+**Caché:** GitHub Pages sirve la página con hasta 10 minutos de caché. Después de un cambio, abrir la demo con `?v=<algo nuevo>` o recargar con Cmd+Shift+R. La versión cargada se ve en el badge de estado (abajo, `v1.4` = autocapture acotado; `v1.3` = reenvío de eventos a G&S).
 
 Toda zona clickeable tiene un id estable `z-{PANTALLA}-{ZONA}` (por ejemplo `#z-T05-continue`, `#z-T01-contact2`) para anclar nuevas guías o disparadores `element_clicked`.
 
