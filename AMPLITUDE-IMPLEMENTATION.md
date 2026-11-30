@@ -65,6 +65,8 @@ Se crearon por API como **borradores**; hay que publicarlos desde Amplitude. Dis
 
 **Importante (disparadores por evento):** con el Unified Script por CDN, `engagement.plugin()` no le pasa los eventos de `amplitude.track()` al motor de Guides & Surveys, así que una encuesta con disparador «analytics event» nunca aparecía. El helper `ampTrack()` llama además a `engagement.forwardEvent({ event_type, event_properties })` en cada evento. Esto también hace funcionar los campos ocultos que leen propiedades del evento (`beneficiary_bank_name`, `error_code`).
 
+**Caché:** GitHub Pages sirve la página con hasta 10 minutos de caché. Después de un cambio, abrir la demo con `?v=<algo nuevo>` o recargar con Cmd+Shift+R. La versión cargada se ve en el badge de estado (abajo, `v1.3` = con el reenvío de eventos a G&S).
+
 Toda zona clickeable tiene un id estable `z-{PANTALLA}-{ZONA}` (por ejemplo `#z-T05-continue`, `#z-T01-contact2`) para anclar nuevas guías o disparadores `element_clicked`.
 
 **Guion sugerido para la demo:** activar «Clave incorrecta» → login → aparece la encuesta de fricción. Login correcto → home: aparece la guía de «Transferir» → transferencia completa → CSAT. Volver al home → NPS.
