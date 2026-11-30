@@ -20,6 +20,8 @@ Unified Script (CDN, sin bundler) — API Key: 27b23823...
 <script src="https://unpkg.com/@amplitude/experiment-js-client@1.21.3/dist/experiment.umd.js"></script> <!-- Feature Experiment -->
 ```
 
+**Orden de carga (v1.6):** `engagement.js` → Unified Script → `<script>` inline con los plugins y `amplitude.init()` **inmediatamente después**. Si `init()` no está en la cola cuando el cargador del Unified Script termina de bajar el SDK, el cargador inicializa Amplitude por su cuenta con autocapture por defecto (`[Amplitude] Page Viewed`, `Viewport Content Updated`) y nuestros plugins quedan afuera. Con los scripts en caché eso pasaba antes de que corriera el `init()` que estaba al final del `<body>`.
+
 Los plugins de Session Replay (`sessionReplay.plugin({ sampleRate: 1 })`) y Guides & Surveys (`engagement.plugin()`) se agregan con `amplitude.add()` **antes** de `amplitude.init()`. Autocapture (desde v1.5, con `fetchRemoteConfig: false`: con `true`, la configuración de autocapture del proyecto en Amplitude pisaba la del código y seguía saliendo `[Amplitude] Page Viewed` al cargar la página):
 
 | Opción | Estado |
@@ -81,7 +83,7 @@ Se crearon por API como **borradores**; hay que publicarlos desde Amplitude. Dis
 
 **Importante (disparadores por evento):** con el Unified Script por CDN, `engagement.plugin()` no le pasa los eventos de `amplitude.track()` al motor de Guides & Surveys, así que una encuesta con disparador «analytics event» nunca aparecía. El helper `ampTrack()` llama además a `engagement.forwardEvent({ event_type, event_properties })` en cada evento. Esto también hace funcionar los campos ocultos que leen propiedades del evento (`beneficiary_bank_name`, `error_code`).
 
-**Caché:** GitHub Pages sirve la página con hasta 10 minutos de caché. Después de un cambio, abrir la demo con `?v=<algo nuevo>` o recargar con Cmd+Shift+R. La versión cargada se ve en el badge de estado (abajo, `v1.5` = autocapture acotado sin config remota; `v1.4` = autocapture acotado (pisado por la config remota); `v1.3` = reenvío de eventos a G&S).
+**Caché:** GitHub Pages sirve la página con hasta 10 minutos de caché. Después de un cambio, abrir la demo con `?v=<algo nuevo>` o recargar con Cmd+Shift+R. La versión cargada se ve en el badge de estado (abajo, `v1.6` = init() en el <head> (sin carrera con el cargador); `v1.5` = autocapture acotado sin config remota; `v1.4` = autocapture acotado (pisado por la config remota); `v1.3` = reenvío de eventos a G&S).
 
 Toda zona clickeable tiene un id estable `z-{PANTALLA}-{ZONA}` (por ejemplo `#z-T05-continue`, `#z-T01-contact2`) para anclar nuevas guías o disparadores `element_clicked`.
 

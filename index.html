@@ -10,8 +10,58 @@
      1. Unified Script: Analytics + Session Replay + Web Experiment
      2. Guides & Surveys: script aparte (engagement), DESPUÉS del Unified Script
      3. Feature Experiment: bundle UMD del experiment-js-client (versión fija) -->
-<script src="https://cdn.amplitude.com/script/27b23823967133d4545986fb07f38ca7.js"></script>
+<!-- Orden obligatorio: engagement → Unified Script → init() inline INMEDIATAMENTE después.
+     Si init() no está en la cola cuando el cargador del Unified Script termina de bajar el SDK,
+     el cargador inicializa Amplitude por su cuenta con autocapture por defecto
+     (manda [Amplitude] Page Viewed y Viewport Content Updated). Con los scripts en caché eso
+     pasa antes de que corra un script al final del <body>, así que init() va acá. -->
 <script src="https://cdn.amplitude.com/script/27b23823967133d4545986fb07f38ca7.engagement.js"></script>
+<script src="https://cdn.amplitude.com/script/27b23823967133d4545986fb07f38ca7.js"></script>
+<script>
+var _ampReady = false, _srReady = false, _gsReady = false, _featureExperimentReady = false;
+(function initAmplitude() {
+  try {
+    // Session Replay: SIEMPRE antes de amplitude.init()
+    try {
+      if (window.sessionReplay && window.sessionReplay.plugin) {
+        window.amplitude.add(window.sessionReplay.plugin({ sampleRate: 1 }));
+        _srReady = true;
+        console.log('[Demo] Session Replay plugin OK');
+      }
+    } catch (srErr) { console.warn('[Demo] Session Replay error (non-fatal):', srErr.message); }
+
+    // Guides & Surveys
+    try {
+      if (window.engagement && window.engagement.plugin) {
+        window.amplitude.add(window.engagement.plugin());
+        _gsReady = true;
+        console.log('[Demo] Guides & Surveys plugin OK');
+      }
+    } catch (gsErr) { console.warn('[Demo] Guides & Surveys error (non-fatal):', gsErr.message); }
+
+    window.amplitude.init('27b23823967133d4545986fb07f38ca7', {
+      fetchRemoteConfig: false,         // la config del código manda: con true, el autocapture del proyecto en Amplitude la pisa (volvía a enviar Page Viewed)
+      autocapture: {
+        attribution: true,              // UTMs, referrer y fuentes de marketing
+        pageViews: false,               // sin [Amplitude] Page Viewed (las vistas son los *_viewed de la taxonomía)
+        sessions: true,                 // [Amplitude] Start/End Session
+        formInteractions: false,
+        fileDownloads: false,
+        pageUrlEnrichment: true,        // URL, path y título en cada evento
+        elementInteractions: false,     // sin [Amplitude] Element Clicked (los clics son eventos de la taxonomía)
+        frustrationInteractions: true,  // Rage Clicks y Dead Clicks
+        networkTracking: false,
+        webVitals: true,                // LCP, INP, CLS, FCP, TTFB
+        performanceTracking: false,
+      },
+    });
+    _ampReady = true;
+    console.log('[Demo] Amplitude Unified SDK initialized');
+  } catch (e) {
+    console.error('[Demo] Amplitude init FAILED:', e);
+  }
+})();
+</script>
 <script src="https://unpkg.com/@amplitude/experiment-js-client@1.21.3/dist/experiment.umd.js"></script>
 
 <style>
@@ -219,7 +269,7 @@ table.pt td.v{overflow-wrap:anywhere}
   </aside>
 </div>
 
-<div id="amp-status"><button id="ampbtn" aria-expanded="true"><span class="dot" id="amp-dot"></span>Amplitude · 5 productos<small id="app-version" style="margin-left:auto;font-weight:500;color:var(--muted);font-family:var(--mono);font-size:10.5px">v1.5</small></button><ul id="amp-list"></ul></div>
+<div id="amp-status"><button id="ampbtn" aria-expanded="true"><span class="dot" id="amp-dot"></span>Amplitude · 5 productos<small id="app-version" style="margin-left:auto;font-weight:500;color:var(--muted);font-family:var(--mono);font-size:10.5px">v1.6</small></button><ul id="amp-list"></ul></div>
 
 <script>
 /* ======================================================================
@@ -233,49 +283,7 @@ const API_KEY = '27b23823967133d4545986fb07f38ca7';
 /* ======================================================================
    Amplitude: Analytics + Session Replay + Guides & Surveys (+ Web Experiment del Unified Script)
    ====================================================================== */
-var _ampReady = false, _srReady = false, _gsReady = false, _featureExperimentReady = false;
-(function initAmplitude() {
-  try {
-    // Session Replay: SIEMPRE antes de amplitude.init()
-    try {
-      if (window.sessionReplay && window.sessionReplay.plugin) {
-        window.amplitude.add(window.sessionReplay.plugin({ sampleRate: 1 }));
-        _srReady = true;
-        console.log('[Demo] Session Replay plugin OK');
-      }
-    } catch (srErr) { console.warn('[Demo] Session Replay error (non-fatal):', srErr.message); }
 
-    // Guides & Surveys
-    try {
-      if (window.engagement && window.engagement.plugin) {
-        window.amplitude.add(window.engagement.plugin());
-        _gsReady = true;
-        console.log('[Demo] Guides & Surveys plugin OK');
-      }
-    } catch (gsErr) { console.warn('[Demo] Guides & Surveys error (non-fatal):', gsErr.message); }
-
-    window.amplitude.init(API_KEY, {
-      fetchRemoteConfig: false,         // la config del código manda: con true, el autocapture del proyecto en Amplitude la pisa (volvía a enviar Page Viewed)
-      autocapture: {
-        attribution: true,              // UTMs, referrer y fuentes de marketing
-        pageViews: false,               // sin [Amplitude] Page Viewed (las vistas son los *_viewed de la taxonomía)
-        sessions: true,                 // [Amplitude] Start/End Session
-        formInteractions: false,
-        fileDownloads: false,
-        pageUrlEnrichment: true,        // URL, path y título en cada evento
-        elementInteractions: false,     // sin [Amplitude] Element Clicked (los clics son eventos de la taxonomía)
-        frustrationInteractions: true,  // Rage Clicks y Dead Clicks
-        networkTracking: false,
-        webVitals: true,                // LCP, INP, CLS, FCP, TTFB
-        performanceTracking: false,
-      },
-    });
-    _ampReady = true;
-    console.log('[Demo] Amplitude Unified SDK initialized');
-  } catch (e) {
-    console.error('[Demo] Amplitude init FAILED:', e);
-  }
-})();
 
 /* ======================================================================
    Feature Experiment: CTA «Continuar» del paso Monto de la transferencia (T05)
