@@ -63,6 +63,8 @@ Se crearon por API como **borradores**; hay que publicarlos desde Amplitude. Dis
 | Guide | Home: transferir en 3 pasos (pin con máscara sobre la tab «Transferir») | Cuando aparece `#z-H01-tab1` / `#z-H02-tab1`, 1 por sesión | [abrir](https://app.amplitude.com/guides-surveys/productminds/guides/922376/113492) |
 | Guide | Home: ocultar saldos (tooltip con beacon sobre el ojo) | Cuando aparece `#z-H01-eye` / `#z-H02-eye` | [abrir](https://app.amplitude.com/guides-surveys/productminds/guides/922376/113493) |
 
+**Importante (disparadores por evento):** con el Unified Script por CDN, `engagement.plugin()` no le pasa los eventos de `amplitude.track()` al motor de Guides & Surveys, así que una encuesta con disparador «analytics event» nunca aparecía. El helper `ampTrack()` llama además a `engagement.forwardEvent({ event_type, event_properties })` en cada evento. Esto también hace funcionar los campos ocultos que leen propiedades del evento (`beneficiary_bank_name`, `error_code`).
+
 Toda zona clickeable tiene un id estable `z-{PANTALLA}-{ZONA}` (por ejemplo `#z-T05-continue`, `#z-T01-contact2`) para anclar nuevas guías o disparadores `element_clicked`.
 
 **Guion sugerido para la demo:** activar «Clave incorrecta» → login → aparece la encuesta de fricción. Login correcto → home: aparece la guía de «Transferir» → transferencia completa → CSAT. Volver al home → NPS.

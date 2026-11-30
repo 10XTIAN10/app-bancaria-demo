@@ -371,6 +371,10 @@ const startScreen = () => S.scenario === 'enrolled' ? 'L05' : 'L01';
 /* ---------------------------------------------------------------- tracking */
 function ampTrack(name, props) {
   try { if (_ampReady) window.amplitude.track(name, props); } catch (e) { console.warn('[Demo] track error', e); }
+  // Guides & Surveys: con el Unified Script por CDN, engagement.plugin() no le reenvía los eventos de track()
+  // al motor de guías/encuestas, así que los disparadores por evento (transfer_completed, error_triggered,
+  // home_viewed…) no se activaban. Se reenvían explícitamente.
+  try { if (window.engagement && window.engagement.forwardEvent) window.engagement.forwardEvent({event_type: name, event_properties: props}); } catch (e) { console.warn('[Demo] G&S forwardEvent error', e); }
   logEvent(name, props);
 }
 // Ajusta las propiedades de diseño del visor a valores vivos de la sesión.
