@@ -1,0 +1,242 @@
+{
+ "home_viewed": {
+  "group": "nav",
+  "desc": "Se dispara cada vez que el home termina de cargar y queda listo para interactuar, también al volver. Mide alcance y frecuencia del home; lleva home_view_id (une impresiones y clics de esa visita), los productos visibles y si los saldos están visibles.",
+  "category": "Banking Home",
+  "question": "¿Cuántos usuarios únicos llegan al home cada día y qué variante de productos ven?"
+ },
+ "first_launch_viewed": {
+  "group": "nav",
+  "desc": "Se dispara cuando se muestra el primer inicio de la app, solo en la primera instalación y antes del login. Mide la entrada de usuarios nuevos.",
+  "category": "Login",
+  "question": "¿Cuántas instalaciones nuevas llegan al primer inicio y qué parte elige abrir una cuenta o ingresar?"
+ },
+ "login_viewed": {
+  "group": "nav",
+  "desc": "Se dispara cuando se muestra la pantalla de login con el ingreso del documento (RUT en Chile; DNI o CC en otros países). Es la entrada del flujo login, no su inicio: no lleva contexto Flow.",
+  "category": "Login",
+  "question": "¿Cuántas veces se abre el login y qué parte de esas visitas empieza un login?"
+ },
+ "login_known_user_viewed": {
+  "group": "nav",
+  "desc": "Se dispara cuando se muestra el saludo al usuario enrolado en el dispositivo. Es la entrada del flujo login para enrolados: no lleva contexto Flow.",
+  "category": "Login",
+  "question": "¿Qué parte de los usuarios enrolados que ven el saludo empieza un login?"
+ },
+ "login_password_viewed": {
+  "group": "nav",
+  "desc": "Se dispara cuando se muestra el ingreso de la Clave Internet, dentro del flujo login (también como fallback de la biometría). Mide la llegada al paso de autenticación.",
+  "category": "Login",
+  "question": "¿Cuántos llegan al ingreso de la clave y no la envían?"
+ },
+ "login_biometric_prompt_viewed": {
+  "group": "nav",
+  "desc": "Se dispara cuando la app invoca el prompt biométrico del sistema (Face ID o huella), con screen_type: system_prompt.",
+  "category": "Login",
+  "question": "¿Qué parte de los ingresos usa biometría y cuántos prompts terminan en sesión iniciada?"
+ },
+ "login_dynamic_key_info_viewed": {
+  "group": "nav",
+  "desc": "Se dispara cuando se muestra el modal «Activa tu Clave Dinámica», al tocar Clave Dinámica en la bandeja sin tenerla activada.",
+  "category": "Login",
+  "question": "¿Cuántos usuarios intentan usar la Clave Dinámica desde el login sin tenerla activada?"
+ },
+ "login_password_recovery_prompt_viewed": {
+  "group": "nav",
+  "desc": "Se dispara cuando se muestra el modal «Recupera tu Clave Internet».",
+  "category": "Login",
+  "question": "¿Cuántos usuarios necesitan recuperar la clave y qué parte lo hace?"
+ },
+ "app_welcome_intro_viewed": {
+  "group": "nav",
+  "desc": "Se dispara cada vez que se muestra una slide del carrusel de bienvenida, en la primera entrada a la app. La slide 1 se ve antes del inicio del flujo.",
+  "category": "Onboarding",
+  "question": "¿En qué slide abandonan la bienvenida?"
+ },
+ "app_welcome_dynamic_key_viewed": {
+  "group": "nav",
+  "desc": "Se dispara cuando se muestra el paso para habilitar la Clave Dinámica en la bienvenida.",
+  "category": "Onboarding",
+  "question": "¿Qué parte de los usuarios nuevos completa la bienvenida y habilita la Clave Dinámica?"
+ },
+ "app_welcome_dynamic_key_faq_viewed": {
+  "group": "nav",
+  "desc": "Se dispara cuando se muestran las preguntas frecuentes de la Clave Dinámica («Más información»).",
+  "category": "Onboarding",
+  "question": "¿Las dudas sobre la Clave Dinámica frenan su activación?"
+ },
+ "transfer_contacts_viewed": {
+  "group": "nav",
+  "desc": "Se dispara cuando se muestra la lista de contactos. Es la entrada del flujo transfer, no su inicio (también entra quien solo gestiona contactos): no lleva contexto Flow.",
+  "category": "Transfers",
+  "question": "¿Qué parte de quienes entran a transferencias elige un destinatario?"
+ },
+ "transfer_contact_options_viewed": {
+  "group": "nav",
+  "desc": "Se dispara cuando se abre el bottom sheet de opciones de un contacto («⋮»).",
+  "category": "Transfers",
+  "question": "¿Cuánto se usa la gestión de la agenda de destinatarios?"
+ },
+ "transfer_amount_viewed": {
+  "group": "nav",
+  "desc": "Se dispara cuando se muestra el ingreso del monto, paso 2 del flujo transfer.",
+  "category": "Transfers",
+  "question": "¿Dónde abandonan o fallan los intentos de transferencia? (KPI de Analytics KPIs, prioridad alta)"
+ },
+ "transfer_origin_account_viewed": {
+  "group": "nav",
+  "desc": "Se dispara cuando se abre el bottom sheet «Transferir desde» para elegir la cuenta de origen.",
+  "category": "Transfers",
+  "question": "¿Cuántos cambian la cuenta de origen sugerida?"
+ },
+ "transfer_confirmation_viewed": {
+  "group": "nav",
+  "desc": "Se dispara cuando se muestra el modal de confirmación con Clave Dinámica, paso 3 del flujo transfer, con el monto.",
+  "category": "Transfers",
+  "question": "¿Dónde abandonan o fallan los intentos de transferencia? (KPI de Analytics KPIs, prioridad alta)"
+ },
+ "login_started": {
+  "group": "flow",
+  "desc": "Se dispara al tocar «Continuar» con el documento cargado (usuario desconocido) o «Entrar» (enrolado): el primer compromiso del usuario, una vez por intento. Nace el flow_instance_id y viaja entry_point.",
+  "category": "Login",
+  "question": "¿Qué parte de los intentos de login termina en sesión iniciada, por método de autenticación?"
+ },
+ "login_submitted": {
+  "group": "flow",
+  "desc": "Se dispara cuando la credencial sale hacia el backend: «Entrar» con la clave o biometría reconocida. Es el intento; el resultado llega con user_logged_in o error_triggered.",
+  "category": "Login",
+  "question": "¿Qué parte de los intentos de login termina en sesión iniciada, por método de autenticación?"
+ },
+ "user_logged_in": {
+  "group": "flow",
+  "desc": "Se dispara cuando el backend valida las credenciales. Resultado exitoso del flujo login; fija el User ID de la SDK (user_id nunca como propiedad).",
+  "category": "Login",
+  "question": "¿Qué parte de los intentos de login termina en sesión iniciada, por método de autenticación?"
+ },
+ "user_logged_out": {
+  "group": "flow",
+  "desc": "Se dispara cuando el usuario cierra sesión; después se limpia el User ID. No aparece en estos mockups.",
+  "category": "Login",
+  "question": "¿Cuántos usuarios cierran sesión de forma explícita?"
+ },
+ "app_welcome_started": {
+  "group": "flow",
+  "desc": "Se dispara al tocar «Continuar» en la primera slide: el usuario empieza la bienvenida, que lanza el sistema. Nace el flow_instance_id.",
+  "category": "Onboarding",
+  "question": "¿Qué parte de los usuarios nuevos completa la bienvenida y habilita la Clave Dinámica?"
+ },
+ "app_welcome_step_completed": {
+  "group": "flow",
+  "desc": "Se dispara al tocar «Continuar» en un paso de la bienvenida, con el paso completado.",
+  "category": "Onboarding",
+  "question": "¿Qué parte de los usuarios nuevos completa la bienvenida y habilita la Clave Dinámica?"
+ },
+ "app_welcome_submitted": {
+  "group": "flow",
+  "desc": "Se dispara cuando se pide al backend activar la Clave Dinámica (el intento).",
+  "category": "Onboarding",
+  "question": "¿Qué parte de los usuarios nuevos completa la bienvenida y habilita la Clave Dinámica?"
+ },
+ "dynamic_key_enabled": {
+  "group": "flow",
+  "desc": "Se dispara cuando el backend confirma la activación de la Clave Dinámica. Resultado del flujo app_welcome (la pantalla de éxito no tiene otra vista).",
+  "category": "Onboarding",
+  "question": "¿Qué parte de los usuarios nuevos completa la bienvenida y habilita la Clave Dinámica?"
+ },
+ "transfer_started": {
+  "group": "flow",
+  "desc": "Se dispara cuando el usuario elige el contacto destino: el primer compromiso, una vez por intento. Nace el flow_instance_id; lleva entry_point y from_placement_name (el elemento exacto que abrió el flujo), transfer_mode, el tipo de contacto y el banco (sin identificadores del destinatario).",
+  "category": "Transfers",
+  "question": "¿Dónde abandonan o fallan los intentos de transferencia? (KPI de Analytics KPIs, prioridad alta) ¿Qué entradas del home terminan en transferencias completadas?"
+ },
+ "transfer_step_completed": {
+  "group": "flow",
+  "desc": "Se dispara al tocar «Continuar» con el paso validado (monto). Lleva el paso y lo elegido en él: monto, moneda y cuenta de origen.",
+  "category": "Transfers",
+  "question": "¿Dónde abandonan o fallan los intentos de transferencia? (KPI de Analytics KPIs, prioridad alta)"
+ },
+ "transfer_submitted": {
+  "group": "flow",
+  "desc": "Se dispara cuando la orden sale hacia el backend con la Clave Dinámica (tap en «Transferir»). Es el intento: el resultado llega con transfer_completed o transfer_failed.",
+  "category": "Transfers",
+  "question": "¿Dónde abandonan o fallan los intentos de transferencia? (KPI de Analytics KPIs, prioridad alta)"
+ },
+ "transfer_completed": {
+  "group": "flow",
+  "desc": "Se dispara cuando el backend confirma la ejecución de la transferencia, no al mostrar el comprobante. Lleva las variables de negocio y transaction_id.",
+  "category": "Transfers",
+  "question": "¿Qué parte de los intentos de transferencia se completa en 24 horas, y desde qué entrada del home llegaron?"
+ },
+ "transfer_failed": {
+  "group": "flow",
+  "desc": "Se dispara una vez por intento cuando el backend llega a un rechazo definitivo de la transferencia (saldo insuficiente, límite superado, banco destino, timeout). Resultado negativo del flujo transfer, con failure_reason y error_code; no lleva además error_triggered.",
+  "category": "Transfers",
+  "question": "¿Dónde abandonan o fallan los intentos de transferencia? (KPI de Analytics KPIs, prioridad alta) ¿Por qué motivo fallan?"
+ },
+ "contact_updated": {
+  "group": "flow",
+  "desc": "Se dispara cuando el backend confirma un cambio en un contacto: agregado o quitado de favoritos, o eliminado.",
+  "category": "Transfers",
+  "question": "¿Cuántos usuarios gestionan su agenda de destinatarios?"
+ },
+ "navbar_item_clicked": {
+  "group": "ui",
+  "desc": "Se dispara al tocar un ítem del navbar superior: puntos, ayuda, notificaciones u ocultar saldos. Lleva las propiedades de clic comunes.",
+  "category": "Navigation & Interaction",
+  "question": "¿Qué se usa del header y cuántos usuarios ocultan los saldos?"
+ },
+ "tab_bar_item_clicked": {
+  "group": "ui",
+  "desc": "Se dispara al tocar un ítem de la tab bar inferior.",
+  "category": "Navigation & Interaction",
+  "question": "¿Qué secciones se abren desde la tab bar y cuáles terminan en una acción completada?"
+ },
+ "quick_action_clicked": {
+  "group": "ui",
+  "desc": "Se dispara al tocar un acceso rápido del home o de la bandeja del login.",
+  "category": "Banking Home",
+  "question": "¿Qué accesos rápidos se usan más, en qué posición, y cuáles llevan a completar la acción?"
+ },
+ "product_card_clicked": {
+  "group": "ui",
+  "desc": "Se dispara al tocar una tarjeta de producto del home. Suma product_name.",
+  "category": "Banking Home",
+  "question": "¿Qué productos consultan los usuarios desde el home?"
+ },
+ "filter_applied": {
+  "group": "ui",
+  "desc": "Se dispara al tocar un filtro. Suma filter_name, filter_value y filter_action.",
+  "category": "Search & Filters",
+  "question": "¿Qué filtros se usan para encontrar destinatarios?"
+ },
+ "search_performed": {
+  "group": "ui",
+  "desc": "Se dispara cuando el usuario confirma una búsqueda (con debounce). Lleva results_count; nunca el término si puede ser un dato personal.",
+  "category": "Search & Filters",
+  "question": "¿Cuánto se usa la búsqueda de contactos y qué parte no encuentra resultados?"
+ },
+ "element_interacted": {
+  "group": "ui",
+  "desc": "Se dispara al tocar un elemento que no tiene evento de componente ni hace avanzar un flujo: volver, cerrar, links secundarios, compartir.",
+  "category": "Navigation & Interaction",
+  "question": "¿Qué botones, links e íconos secundarios se usan en cada pantalla?"
+ },
+ "item_list_viewed": {
+  "group": "list",
+  "desc": "Se dispara cuando ítems de una lista quedan visibles (≥ 50 % durante 1 s): un evento por lista y por tanda, sin repetidos en la misma vista del home.",
+  "category": "Item Listing",
+  "question": "¿Cuántas impresiones visibles tiene cada posición de las listas del home y qué entregó cada campaña?"
+ },
+ "item_selected": {
+  "group": "list",
+  "desc": "Se dispara al tocar un ítem de una lista. Lleva los campos de la impresión y las propiedades de clic.",
+  "category": "Item Listing",
+  "question": "¿Cuál es el CTR de cada posición, lista y campaña?"
+ },
+ "error_triggered": {
+  "group": "sys",
+  "desc": "Se dispara cuando aparece un error visible que no es el resultado de un flujo (carga, conexión, validación, credenciales). Es el evento de ese momento (los errores no tienen vista), con error_code y el contexto del flujo. El rechazo final de una transferencia es transfer_failed.",
+  "category": "Errors",
+  "question": "¿Qué errores frenan los flujos críticos, en qué paso y con qué código?"
+ }
+}
