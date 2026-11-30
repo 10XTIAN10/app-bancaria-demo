@@ -29,22 +29,22 @@ Los plugins de Session Replay (`sessionReplay.plugin({ sampleRate: 1 })`) y Guid
 | Session Replay | Activo | `sessionReplay.plugin({ sampleRate: 1 })` (100 % de las sesiones) |
 | Guides & Surveys | Activo — 5 borradores creados, falta publicarlos | `API_KEY.engagement.js` + `engagement.plugin()` |
 | Web Experiment | Activo | Incluido en el Unified Script. Objetivo preparado: banner HTML `#home-promo-banner` del home |
-| Feature Experiment | Activo — modo LOCAL (sin Deployment Key) | `experiment-js-client@1.21.3` (UMD) — flag key `transfer-amount-cta` |
+| Feature Experiment | Activo — modo REMOTE (deployment `web-app-bancaria`) | `experiment-js-client@1.21.3` (UMD) — flag key `transfer-amount-cta` |
 
 ## Experimento pre-armado (Feature Experiment)
 - **Flujo/botón**: botón «Continuar» del paso Monto de la transferencia (pantalla T05). Es un botón HTML (`#experiment-cta-btn`) superpuesto a la captura.
 - **Tipo de cambio**: texto del botón (el payload también acepta `buttonColor`).
-- **Flag key**: `transfer-amount-cta` — ya creado en Amplitude como experimento A/B (sin iniciar): [Transferencias: texto del CTA del paso Monto](https://app.amplitude.com/experiment/productminds/922376/config/1671757)
+- **Flag key**: `transfer-amount-cta` — experimento A/B en Amplitude, iniciado el 30/11/2026 (50/50, bucketing por amplitude_id): [Transferencias: texto del CTA del paso Monto](https://app.amplitude.com/experiment/productminds/922376/config/1671757)
 - **Variantes**: `control` = «Continuar» / `treatment` = «Revisar transferencia» (payload `{ "buttonText": ... }`)
 - **Exposición**: `variant()` se llama recién al mostrar T05, así la exposición queda en el momento en que el usuario ve el botón.
 - **Métrica sugerida**: conversión `transfer_started` → `transfer_completed` (mismo `flow_instance_id`). Evento de exposición proxy configurado: `transfer_amount_viewed`.
-- **Modo actual**: LOCAL — split 50/50 en el browser (se guarda en `localStorage`), solo para previsualizar las dos variantes. **No es evaluación de Amplitude.**
+- **Modo actual**: REMOTE — evaluación real en Amplitude con el deployment `web-app-bancaria` (client, proyecto 922376). Si se borra `DEPLOYMENT_KEY`, la app vuelve al modo LOCAL (split 50/50 en el browser, solo para previsualizar; no es evaluación de Amplitude).
 
-### Cómo pasar de modo LOCAL a REMOTE (evaluación real)
-1. En **Amplitude → Experiment → Deployments** crear un deployment de tipo *client* en el proyecto 922376 (por ejemplo `web-app-bancaria`) y copiar su Deployment Key.
-2. Abrir el experimento `transfer-amount-cta`, agregarle ese deployment y apretar **Start**.
-3. En `index.html`, completar `var DEPLOYMENT_KEY = '...'` con la key.
-4. Publicar (commit + push). Desde ahí `experiment.fetch()` trae la asignación real y Amplitude registra `[Experiment] Exposure` al mostrarse T05.
+### Cómo está conectado
+1. Deployment `web-app-bancaria` (client) en el proyecto 922376, asociado al experimento `transfer-amount-cta`.
+2. `var DEPLOYMENT_KEY` en `index.html` tiene su key (las keys *client* son públicas por diseño).
+3. `experiment.fetch()` trae la asignación real y Amplitude registra `[Experiment] Exposure` al mostrarse T05.
+4. Para forzar una variante en la demo: en el experimento, **Testers** → agregar el Device ID o User ID que muestra el panel derecho.
 
 ## Web Experiment
 El home se dibuja en dos partes y entre ellas va un banner HTML real (`#home-promo-banner`, con `#promo-title`, `#promo-text` y `#promo-cta`). Es el elemento pensado para editar con el editor visual: cambiar el texto, el color del botón u ocultarlo.
@@ -134,5 +134,4 @@ Requiere PyMuPDF, Pillow y numpy. Renderiza las capturas desde los PDF de mockup
 
 ## Cómo activar lo que falta
 1. **Guides & Surveys**: abrir cada borrador (links arriba), revisar y **Publish**. Si el proyecto no tiene Guides & Surveys habilitado: Settings → Projects → [Demo] Cristian Bancaria → Guides & Surveys.
-2. **Feature Experiment remoto**: crear el deployment y completar `DEPLOYMENT_KEY` (pasos arriba).
-3. **Web Experiment**: Experiment → Web Experiment → New, URL `https://10xtian10.github.io/app-bancaria-demo/#/H01`, editar `#home-promo-banner`.
+2. **Web Experiment**: Experiment → Web Experiment → New, URL `https://10xtian10.github.io/app-bancaria-demo/#/H01`, editar `#home-promo-banner`.
