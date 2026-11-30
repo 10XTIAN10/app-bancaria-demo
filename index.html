@@ -688,7 +688,11 @@ setTimeout(updateBadge, 2500);
 refreshIds();
 setInterval(refreshIds, 3000);
 const first = (location.hash.match(/^#\/(\w+)/) || [])[1];
-go(first && byId(first) ? first : startScreen(), {fromPop: true});
+const firstId = first && byId(first) ? first : startScreen();
+// Si la demo arranca en el login, el usuario todavía no se identificó: sesión anónima.
+if (/^[LE]/.test(firstId)) { try { if (_ampReady && window.amplitude.getUserId()) window.amplitude.reset(); } catch (e) {} }
+else if (_ampReady && window.amplitude.getUserId()) S.loggedIn = true;
+go(firstId, {fromPop: true});
 history.replaceState({id: S.screen}, '', '#/' + S.screen);
 </script>
 </body>
