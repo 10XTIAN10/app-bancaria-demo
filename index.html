@@ -230,6 +230,7 @@ table.pt td.v{overflow-wrap:anywhere}
       <label class="chk"><input type="checkbox" data-sim="face"><span>Face ID no reconoce<small>Usuario enrolado</small></span></label>
       <label class="chk"><input type="checkbox" data-sim="balance"><span>Falla la carga de saldos<small>Home: error no bloqueante</small></span></label>
       <label class="chk"><input type="checkbox" data-sim="tfail"><span>Transferencia rechazada<small>transfer_failed (timeout)</small></span></label>
+      <label class="chk"><input type="checkbox" data-sim="nores"><span>Búsqueda sin resultados<small>Transferir: search_performed con results_count = 0</small></span></label>
     </div>
     <div class="sec">
       <button class="btn primary" id="restart">↺ Empezar el recorrido</button>
@@ -269,7 +270,7 @@ table.pt td.v{overflow-wrap:anywhere}
   </aside>
 </div>
 
-<div id="amp-status"><button id="ampbtn" aria-expanded="true"><span class="dot" id="amp-dot"></span>Amplitude · 5 productos<small id="app-version" style="margin-left:auto;font-weight:500;color:var(--muted);font-family:var(--mono);font-size:10.5px">v1.6</small></button><ul id="amp-list"></ul></div>
+<div id="amp-status"><button id="ampbtn" aria-expanded="true"><span class="dot" id="amp-dot"></span>Amplitude · 5 productos<small id="app-version" style="margin-left:auto;font-weight:500;color:var(--muted);font-family:var(--mono);font-size:10.5px">v1.7</small></button><ul id="amp-list"></ul></div>
 
 <script>
 /* ======================================================================
@@ -404,6 +405,7 @@ function liveProps(e, p) {
   if ('is_balance_visible' in p) p.is_balance_visible = S.balancesVisible;
   if (e === 'navbar_item_clicked' && p.element === 'hide_balances' && !S.balancesVisible) p.element = 'show_balances';
   if ('saved_contacts_count' in p) p.saved_contacts_count = CONTACTS.length;
+  if (e === 'search_performed' && S.sim.nores) p.results_count = 0;
   return p;
 }
 function fire(ev) { ampTrack(ev.e, liveProps(ev.e, ev.p)); }
@@ -486,9 +488,32 @@ const QUIET = new Set(['T10.loader']);  // zonas que no se muestran (las maneja 
 
 function resolveGo(g) { return typeof g === 'function' ? g() : g; }
 
+/* ---------------------------------------------------------------- G&S: rebote pasivo */
+// Encuesta «Rebote pasivo en el home» (disparador None). Sin evento nuevo: si el usuario pasa IDLE_MS
+// en el home sin tocar ni hacer scroll, la app la abre con gs.show. Ojo: show ignora targeting y límites.
+const IDLE_SURVEY_KEY = 'survey-rebote-pasivo-en-el-';
+const IDLE_MS = 20000;
+let idleTimer = null;
+function stopIdle() { if (idleTimer) { clearTimeout(idleTimer); idleTimer = null; } }
+function startIdle() {
+  stopIdle();
+  idleTimer = setTimeout(() => {
+    idleTimer = null;
+    const cur = byId(S.screen);
+    if (!cur || cur.flow !== 'home') return;
+    try {
+      if (window.engagement && window.engagement.gs && window.engagement.gs.show) {
+        window.engagement.gs.show(IDLE_SURVEY_KEY);
+        toast(IDLE_MS / 1000 + ' s sin interacción en el home: se abrió la encuesta de rebote (gs.show, sin evento).');
+      }
+    } catch (e) { console.warn('[Demo] G&S show error', e); }
+  }, IDLE_MS);
+}
+
 function go(id, opts = {}) {
   const s = byId(id);
   if (!s) return;
+  stopIdle();
   if (S.screen && S.screen !== id) {
     const cur = byId(S.screen);
     const nm = (cur.load.find(e => e.p.screen_name) || {}).p;
@@ -518,7 +543,7 @@ function onLoad(s) {
       setTimeout(() => go('T05'), 1400);
     } else go('T11');
   }, 1500);
-  if (s.flow === 'home') observeLists(s);
+  if (s.flow === 'home') { observeLists(s); startIdle(); }
 }
 
 function clickZone(s, h, el) {
@@ -661,6 +686,7 @@ document.querySelectorAll('#scenario button, #homevar button').forEach(btn => bt
   else { S.home = btn.dataset.v; persist(); if (byId(S.screen).flow === 'home') go(S.home); }
 }));
 document.querySelectorAll('[data-sim]').forEach(c => { c.checked = !!S.sim[c.dataset.sim]; c.addEventListener('change', () => { S.sim[c.dataset.sim] = c.checked; persist(); }); });
+['pointerdown', 'wheel', 'touchstart', 'keydown', 'scroll'].forEach(t => document.querySelector('.phone').addEventListener(t, stopIdle, {capture: true, passive: true}));
 $('#restart').addEventListener('click', () => restart());
 $('#logout').addEventListener('click', () => {
   if (!S.loggedIn) return toast('No hay sesión iniciada.');
